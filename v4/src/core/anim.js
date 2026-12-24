@@ -16,7 +16,7 @@ const GAITS = { biped: [0, .5], walk: { HL: 0, FL: .25, HR: .5, FR: .75 }, trot:
 
 export function animate(c, dt, s) {
   const S = c.spec, B = c.B, P = c.P, A = S.anim || {}, sc = c.obj.scale.x, t = c.t, vel = s.vel, spd = vel ? Math.hypot(vel.x, vel.z) : 0, mode = s.mode || (P.legs.length ? 'ground' : 'swim'), ground = s.ground || (() => 0);
-  c.speedS = damp(c.speedS, spd, 8, dt); c.turnS = damp(c.turnS, clamp(s.yawRate || 0, -4, 4), 6, dt); const sp = c.speedS, body = P.ext * sc;
+  c.speedS = damp(c.speedS, spd, 8, dt); c.turnS = damp(c.turnS, clamp(s.yawRate || 0, s.lookMax ? -2.2 : -4, s.lookMax ? 2.2 : 4), 6, dt); const sp = c.speedS, body = P.ext * sc;
   for (const b of c.list) { b.quaternion.identity(); b.position.copy(b.rest); }
   for (let i = c.acts.length - 1; i >= 0; i--) { c.acts[i].t += dt; if (c.acts[i].t >= c.acts[i].dur) c.acts.splice(i, 1); }
   const root = c.list[0], act = n => c.actT(n), swim = mode === 'swim', eff = s.effort ?? clamp(sp / (body * 1.2));
@@ -36,7 +36,7 @@ export function animate(c, dt, s) {
   if (g > .05 && !A.wave?.ground) P.back.forEach((n, i) => { const k = (i + 1) / P.back.length; ry(B[n], g * ((A.tailSway ?? .06) * Math.sin(t * 1.3 - i * .55) * (1 + sp * .1) + (A.legSway ?? .05) * Math.sin(c.cycle * TAU - i * .4) * clamp(sp) - c.turnS * .07)); rx(B[n], g * .025 * Math.sin(t * .9 - i * .5) * k); });
   if (g > .05) P.front.forEach((n, i) => ry(B[n], g * c.turnS * .05));
   // --- regard
-  let ly = 0, lp = 0; if (s.look) { a1.copy(s.look); c.obj.worldToLocal(a1); const h = (B.head?.restW) || a2.set(0, 0, 0); a1.sub(h); ly = clamp(Math.atan2(a1.x, a1.z), -1.1, 1.1); lp = clamp(-Math.atan2(a1.y, Math.hypot(a1.x, a1.z)), -.7, .7); if (Math.abs(Math.atan2(a1.x, a1.z)) > 2) ly = 0; } else if (sp < .3) { ly = Math.sin(t * .37) * Math.sin(t * .21 + 1) * .5; lp = Math.sin(t * .29) * .08; }
+  let ly = 0, lp = 0; if (s.look) { a1.copy(s.look); c.obj.worldToLocal(a1); const h = (B.head?.restW) || a2.set(0, 0, 0); a1.sub(h); const my = s.lookMax ?? 1.1, mp = Math.min(.7, my * .6), az = Math.atan2(a1.x, a1.z); ly = clamp(az, -my, my); lp = clamp(-Math.atan2(a1.y, Math.hypot(a1.x, a1.z)), -mp, mp); if (Math.abs(az) > (s.lookMax ? 1.2 : 2)) ly = lp = 0; } else if (sp < .3) { ly = Math.sin(t * .37) * Math.sin(t * .21 + 1) * .5; lp = Math.sin(t * .29) * .08; }
   c.lookY = damp(c.lookY, ly, 4, dt); c.lookP = damp(c.lookP, lp, 4, dt); const nk = P.neck.length ? P.neck : (B.head ? ['head'] : []); nk.forEach(n => { ry(B[n], c.lookY / nk.length * (A.lookK ?? .8)); rx(B[n], c.lookP / nk.length * (A.lookK ?? .8)); });
   // --- actions génériques
   let jaw = (A.jawIdle ?? .02) * (1 + br); const bi = act('bite'), ro = act('roar'), ea = act('eat'), hi = act('hit'), di = act('die');

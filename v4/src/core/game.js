@@ -78,7 +78,7 @@ class Player extends Body {
     let y; if (water) { const f = g.nearFood; const base = w.def.swimY ?? (wy - 1.5); y = f && f.dist < 9 + this.len && !(d.mode === 'amphib' && f.pos.y > wy - .2) ? f.pos.y : (d.mode === 'amphib' ? Math.max(w.hAt(p.x, p.z) + this.len * .3, wy - (d.swimD ?? this.len * .22)) : base + Math.sin(g.t * .3) * .4); if (d.surface && !(f && f.dist < 7 && f.pos.y < wy - .4)) y = wy - this.len * .04; if (d.swimAt) y = d.swimAt(g, this, y, dt) ?? y;
       // hauteur choisie par le joueur : elle reste après le relâchement, sauf coup de pouce vers une proie toute proche
       const vise = g.input.vue ? -(g.cam.po || 0) : 0, m = g.input.v || (dir.y && Math.abs(vise) > .16 ? clamp((vise - Math.sign(vise) * .16) / .42, -1, 1) * dir.y : 0); if (this.hidden) this.yM = null; else if (m) { this.yM = Math.min(p.y + m * this.len * 1.6, Math.max(base + 9, p.y)); this.tM = g.t; y = this.yM; } else if (this.yM != null) { if (g.t - this.tM < .15) this.yM = p.y + this.vy * .25; if (g.t - this.tM > .5 && f && f.dist < 3.5 + this.len && !(d.mode === 'amphib' && f.pos.y > wy - .2)) this.yM = f.pos.y; y = this.yM; } } else this.yM = null;
-    this.place(dt, { y, clear: d.clear, sub: d.sub }); this.anim(dt, { effort: water ? .25 + this.sp / d.speed * .8 : undefined, look: g.nearFood && g.nearFood.dist < 8 ? g.nearFood.pos : undefined });
+    this.place(dt, { y, clear: d.clear, sub: d.sub }); this.anim(dt, { effort: water ? .25 + this.sp / d.speed * .8 : undefined, look: g.nearFood && g.nearFood.dist < 3 + this.len ? g.nearFood.pos : undefined, lookMax: .32 });
     const pulse = this.inv > 0 ? .5 + .5 * Math.sin(g.t * 26) : 0; this.c.fx.value.x = damp(this.c.fx.value.x, pulse * .5, 18, dt);
   }
 }
