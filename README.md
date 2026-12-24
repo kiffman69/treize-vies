@@ -1,0 +1,7 @@
+# Treize vies
+
+Jeu d'évolution en 3D dans le navigateur : treize corps à la suite, d'un brin d'ARN à un humain d'aujourd'hui.
+
+**Jouer : https://kiffman69.github.io/treize-vies/**
+
+Souris, ZQSD ou flèches pour avancer, Espace ou clic pour le pouvoir. Moteur 3D : [Three.js](https://threejs.org) (licence MIT).
