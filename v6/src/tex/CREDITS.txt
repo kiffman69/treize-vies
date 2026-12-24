@@ -1,0 +1,29 @@
+Matières photo du jeu « Treize vies »
+Source : Poly Haven (https://polyhaven.com), licence CC0 1.0 (domaine public).
+Converties en webp : <nom>_c.webp = couleur 1024 px ; <nom>_r.webp = normale x | normale y (1024 px), puis rugosité | occlusion | hauteur (512 px).
+
+sable            Aerial Beach 01 — Rob Tuytel — https://polyhaven.com/a/aerial_beach_01
+vase             Sand 02 — Charlotte Baglioni — https://polyhaven.com/a/sand_02
+basalte          Dark Rock — Amal Kumar — https://polyhaven.com/a/dark_rock
+recif            Coral Mud 01 — Rob Tuytel — https://polyhaven.com/a/coral_mud_01
+craquele         Mud Cracked Dry 03 — Dario Barresi, Dimitrios Savva — https://polyhaven.com/a/mud_cracked_dry_03
+sable_rouge      Red Sand — Rohit Seervi — https://polyhaven.com/a/red_sand
+boue             Brown Mud 03 — Rob Tuytel — https://polyhaven.com/a/brown_mud_03
+terre            Forest Sand 01 — Rob Tuytel — https://polyhaven.com/a/forrest_sand_01
+mousse           Mossy Rock — Rob Tuytel — https://polyhaven.com/a/mossy_rock
+herbe            Leafy Grass — Charlotte Baglioni — https://polyhaven.com/a/leafy_grass
+herbe_seche      Grass Path 2 — Rob Tuytel — https://polyhaven.com/a/grass_path_2
+litiere          Forest Leaves 03 — Rob Tuytel, Dimitrios Savva — https://polyhaven.com/a/forest_leaves_03
+ecorce_pin       Pine Bark — Dimitrios Savva — https://polyhaven.com/a/pine_bark
+ecorce_chene     Bark Brown 02 — Rob Tuytel — https://polyhaven.com/a/bark_brown_02
+ecorce_palmier   Palm Tree Bark — Dimitrios Savva, Rico Cilliers — https://polyhaven.com/a/palm_tree_bark
+calcaire         Rock Pitted Mossy — Dimitrios Savva, Rico Cilliers — https://polyhaven.com/a/rock_pitted_mossy
+roche            Rock Face 03 — Dario Barresi, Rico Cilliers — https://polyhaven.com/a/rock_face_03
+strates          Cliff Side — James Ray Cock, Jenelle van Heerden, Dario Barresi — https://polyhaven.com/a/cliff_side
+galets           Ganges River Pebbles — Amal Kumar — https://polyhaven.com/a/ganges_river_pebbles
+neige            Snow 02 — Rob Tuytel — https://polyhaven.com/a/snow_02
+toundra          Snow 03 — Rob Tuytel — https://polyhaven.com/a/snow_03
+paves            Cobblestone Floor 04 — Rob Tuytel — https://polyhaven.com/a/cobblestone_floor_04
+asphalte         Asphalt 02 — Rob Tuytel — https://polyhaven.com/a/asphalt_02
+enduit           Yellow Plaster — Rob Tuytel — https://polyhaven.com/a/yellow_plaster
+tuiles           Clay Roof Tiles 02 — Amal Kumar — https://polyhaven.com/a/clay_roof_tiles_02

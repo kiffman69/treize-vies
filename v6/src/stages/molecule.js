@@ -1,0 +1,49 @@
+// Étape 1 — brin d'ARN : on s'allonge base par base, on vole les grappes au bord des geysers, puis le brin se copie… et les copies se copient.
+import * as THREE from '../../vendor/three.module.js';
+import world from '../worlds/cheminee.js';
+import { arn, Brin, Halos, verre, nucleotideGeo, grappeGeo, BASES, COL, COMP } from '../creatures/micro.js';
+const rnd = (a, b) => a + (b - a) * Math.random(), V = () => new THREE.Vector3(), v = V(), pick = a => a[Math.random() * a.length | 0], N0 = 9, N1 = 25, noms = { A: 'adénine', U: 'uracile', G: 'guanine', C: 'cytosine' };
+let mat = null; const vm = () => mat ??= verre({ vc: true, glow: .42, rim: .5, irid: .12, key: 'v' });
+const mesh = (g, s) => { const m = new THREE.Mesh(g, vm()); m.scale.setScalar(s); m.rotation.set(rnd(0, 6), rnd(0, 6), 0); return m; };
+const nuc = b => ({ id: 'n' + b, role: 'item', base: b, n: 2, r: .5, value: [5.4, 6.4], color: COL[b], float: true, bob: .3, band: 1.3, drift: .35, spin: .7, near: 13, far: 46, respawn: 22, make: () => mesh(nucleotideGeo(b), 1.5) });
+const grappe = { id: 'grappe', role: 'item', n: 4, r: .85, value: 11.5, color: '#ffe9b8', float: true, bob: .2, band: .6, drift: 0, spin: .5, near: 14, far: 60, respawn: 20, make: () => mesh(grappeGeo(), 1.25),
+  placed(b, g) { const G = g.world.geysers.L.filter(p => !p.mob && !g.beasts.some(o => o.d === grappe && o !== b && Math.hypot(o.pos.x - p.x, o.pos.z - p.z) < 5)).sort((a, c) => Math.hypot(a.x - b.pos.x, a.z - b.pos.z) - Math.hypot(c.x - b.pos.x, c.z - b.pos.z))[0]; if (G) { b.pos.x = G.x; b.pos.z = G.z; b.gey = G; } }, tick(b, dt) { if (b.gey && b.vel.lengthSq() < .5) { b.a = (b.a ?? rnd(0, 6)) + dt * .5; const r = b.gey.r * .75; b.pos.x += (b.gey.x + Math.cos(b.a) * r - b.pos.x) * Math.min(1, dt); b.pos.z += (b.gey.z + Math.sin(b.a) * r - b.pos.z) * Math.min(1, dt); } else b.gey = null; } };
+const libre = b => ({ ...nuc(b), id: 'e' + b, n: 0, keep: 60 }), LIB = BASES.map(libre);
+/** double : brin complémentaire, collé au modèle puis libre */
+const copie = { id: 'copie', role: 'ally', n: 0, len: 1, speed: 9, turn: 3.2, acc: 3, band: 1.2, factory: (g, d) => new Brin({ seq: '', k: .86, off: 2.75 }) };
+
+export default {
+  world,
+  player: { factory: () => new Brin({ seq: 'GAUCGAAUC', shadow: true }), morph: arn, mode: 'swim', len: [2.5, 5.6], speed: 6, turn: 3.2, acc: 3.4, hp: 3, reach: .34, clear: .22, drift: .8, cam: { dist: 2.3, h: .30, pitch: .30, fov: 58, follow: .8, introK: 1.7, clear: .7 }, ability: { type: 'magnet', r: 9, dur: 1.6, cd: 4.6, pull: 32 } },
+  spawn: [...BASES.map(nuc), grappe],
+  setup(g) {
+    const G = g.world.geysers; this.h = new Halos(56); g.scene.add(this.h.o); this.sig = 0; this.nG = 0; this.t1 = false; this.libre = 0; G.k = 1; G.cible = (p, g) => { const P = g.player; if (!P || g.state !== 'play' || g.growth < .4 || this.libre > g.t) return null; const x = P.pos.x + P.vel.x * 2.1 + rnd(-2, 2), z = P.pos.z + P.vel.z * 2.1 + rnd(-2, 2); return Math.hypot(x, z) < 80 && Math.hypot(x, z - 20) > 11 ? { x, z } : null; };
+    G.onErupt = p => { if (p.d < 40) g.sfx('fire', { size: 1 }); }; G.onEnd = p => { if (p.d < 45 && g.state === 'play' && g.beasts.filter(b => b.role === 'item').length < 12) for (let i = 0; i < 1; i++) { const a = rnd(0, 6.28), d = pick(LIB), b = g.add(d, p.x + Math.cos(a) * p.r, p.z + Math.sin(a) * p.r, p.y + 5); b.vel.set(Math.cos(a) * 7, 0, Math.sin(a) * 7); } };
+    for (const b of [...g.beasts]) if (Math.hypot(b.pos.x + 4, b.pos.z + 58) < 13) b.dead = true;
+    // première image : au ras de la faille, face à la Cathédrale, puis la caméra remonte se poser derrière le brin
+    if (!g.camFn && g.state !== 'title') { let t = 0; const A = V(), B = V(), LA = V(), LB = V(), e = x => { x = Math.max(0, Math.min(1, x)); return x * x * x * (x * (x * 6 - 15) + 10); }; const f = (C, dt) => { const p = g.player; if (!p) return; t += dt; const k = e((t - 1.6) / 5.2), cd = p.def.cam, L = p.len, y = p.yaw, d = L * cd.dist, hx = p.pos.x, hz = p.pos.z; B.set(hx + Math.sin(y) * L * .4, p.pos.y + L * cd.h, hz + Math.cos(y) * L * .4); LB.copy(B); B.x -= Math.sin(y) * Math.cos(cd.pitch) * d; B.y += Math.sin(cd.pitch) * d; B.z -= Math.cos(y) * Math.cos(cd.pitch) * d; const s = t * .35; A.set(-4.6 + s * .5, 4.4 + s * .2, -60 + s * 1.2); LA.set(7.5, 14.5 - s * .4, 4); A.y = Math.max(A.y, g.world.hAt(A.x, A.z) + .8); C.position.lerpVectors(A, B, k); LA.lerp(LB, k); C.fov = 50 + (cd.fov - 50) * k; C.near = .08; C.updateProjectionMatrix(); C.lookAt(LA); g.cam.pos.copy(C.position); g.cam.look.copy(LA); g.cam.yaw = y; g.cam.len = L; g.introT = 1; if (t > 6.9 || g.state !== 'intro') { g.camFn = null; g.cam.init = true; } }; g.after(0, () => { if (g.state === 'intro' && !g.camFn) g.camFn = f; }); }
+    // premiers nucléotides droit devant
+    const P = g.player, f = g.world.startYaw; [[5.5, .12, 'A'], [9, -.3, 'G'], [12, .2, 'U'], [15, -.12, 'C']].forEach(([r, a, b]) => g.add(this.spawn[BASES.indexOf(b)], P.pos.x + Math.sin(f + a) * r, P.pos.z + Math.cos(f + a) * r, 5.3));
+  },
+  exit(g) { this.h?.o.removeFromParent(); this.h?.o.geometry.dispose(); this.h = null; mat?.dispose(); mat = null; },
+  /** une copie de M s'assemble base par base sur son modèle, puis se détache */
+  copier(g, M, wait = 0) {
+    const b = g.add(copie, M.pos.x, M.pos.z, M.pos.y), c = b.c; c.lie = M.c; b.yaw = M.yaw; b.gluT = 0; b.free = false; const seq = M.c.nt.map(q => COMP[q.b]); b.d = { ...copie, think: (b, dt, g) => {
+      if (b.free) return; b.gluT += dt; b.force = { yaw: M.yaw, sp: 0 }; b.pos.copy(M.pos); const want = Math.min(seq.length, Math.max(0, (b.gluT - wait) / 1.9 * seq.length | 0)); while (c.n < want) { c.push(seq[c.n]); const q = M.c.nt[c.n - 1]; if (q) { q.hot = 1; c.nt[c.n - 1].p.copy(q.p); if (g.fx && q.w) g.fx.burst(q.w, { n: 3, color: COL[seq[c.n - 1]], speed: 1.4, size: .12, life: .5 }); } }
+      if (b.gluT > wait + 2.7 || M.dead) { b.free = true; b.force = null; c.lie = null; c.hk = 1.2; b.off = [rnd(.45, 1) * (Math.random() < .5 ? -1 : 1), rnd(-.4, .8)]; b.yaw = M.yaw; b.sp = 4; c.act('hit', .7); M.c.act('hit', .7); g.fx.ring(b.pos, { r: 7, color: '#ffe2a8', dur: 1.1 }); g.fx.burst(b.pos, { n: 40, color: '#ffe2a8', speed: 4, size: .14, life: 1.1, spread: 2 }); g.sfx('birth'); } } };
+  },
+  tick(g, dt, S) {
+    const P = g.player; if (!P) return; const c = P.c; const want = Math.round(N0 + (N1 - N0) * g.growth), have = c.n + c.pulses.filter(p => p.add).length;
+    if (have < want) c.avale(this.file?.shift() ?? pick(BASES)); else if (have > want + 1 && c.n > 5) { const q = c.pop(); g.fx.burst(q.p, { n: 5, color: COL[q.b], speed: 1.5, size: .12 }); }
+    c.amp = .32 + .16 * g.growth; // halos : nourriture + tête
+    const L = []; for (const b of g.beasts) if (b.role === 'item' && !b.eaten && b.dist < 60) L.push({ pos: b.pos, col: b.d.color, size: b.d === grappe ? 4.4 : 2.7, i: (b.d === grappe ? .5 : .36) + .15 * Math.sin(g.t * 3 + b.ph) }); L.sort((a, b) => a.pos.distanceToSquared(P.pos) - b.pos.distanceToSquared(P.pos)); if (c.hd) L.unshift({ pos: c.hd, col: '#ffb648', size: 2.6, i: .55 }); this.h?.set(L);
+    // les doubles t'aident : ils poussent vers toi ce qui passe près d'eux
+    if (S === 'play') { for (const a of g.beasts) if (a.d.id === 'copie' && a.free) { a.cd2 = (a.cd2 ?? rnd(0, 2)) - dt; if (a.cd2 <= 0) { a.cd2 = rnd(1.6, 2.6); const q = g.near(b => b.role === 'item' && !b.eaten && b.d !== grappe && b.dist < 15, 15); if (q) { v.copy(P.pos).sub(q.pos).normalize(); q.vel.addScaledVector(v, 9); a.c.act('magnet', .8); } } } if (!this.t1 && g.near(b => b.d === grappe, 15)) { this.t1 = true; g.ui.hint?.('Une boucle de cinq bases flotte au bord du jet. Attire-la entre deux éruptions.'); }
+      g.world.geysers.k = 1 + .35 * Math.max(0, g.growth - .5); }
+  },
+  on: {
+    eat(g, b) { const s = g.stage; (s.file ??= []).push(...(b.d === grappe ? [...BASES, 'A'] : [b.d.base])); if (s.file.length > 6) s.file.splice(0, s.file.length - 6); },
+    beat(g, k) { const s = g.stage; if (k < .5 && s.sig < 1) { s.sig = 1; g.slowmo(.55, 1.6); s.copier(g, g.player); } else if (k > .5 && s.sig < 2) { s.sig = 2; g.kick(.5); s.copier(g, g.player); g.beasts.filter(b => b.d.id === 'copie' && b.free).slice(0, 2).forEach((b, i) => s.copier(g, b, .5 + i * .4)); } },
+    mort(g) { g.stage.libre = g.t + 6; for (const b of g.beasts) if (b.d.id === 'copie') b.pos.copy(g.player.pos); }
+  }
+};
