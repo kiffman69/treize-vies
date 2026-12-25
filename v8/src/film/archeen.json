@@ -1,0 +1,20 @@
+{
+  "id": "archeen", "vie": "molecule", "ans": 4300000000, "titre": "L’océan des origines",
+  "ips": 24, "duree": 20,
+  "plans": [
+    { "id": "A", "de": 0, "a": 3, "W0": 3000, "W1": 8 },
+    { "id": "B", "de": 3, "a": 9, "W0": 8, "W1": 0.05 },
+    { "id": "C", "de": 9, "a": 12.5, "W0": 0.05, "W1": 0.0002 },
+    { "id": "D", "de": 12.5, "a": 16, "W0": 0.0002, "W1": 0.000001 },
+    { "id": "E", "de": 16, "a": 20, "W0": 0.000001, "W1": 2e-8 }
+  ],
+  "fin": 1e-8,
+  "tenue": 0.5,
+  "textes": [
+    [4.4, 7.4, "Un océan sans un seul être vivant"],
+    [10.0, 12.4, "Dans la roche, des millions de pores"],
+    [13.8, 16.0, "Des bulles de graisse, encore vides"],
+    [17.6, 20.4, "Un brin d’ARN. C’est par là que tu commences"]
+  ],
+  "sons": { "surface": 3.1, "adn": 17.2 }
+}
