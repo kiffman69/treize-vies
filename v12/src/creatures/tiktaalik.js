@@ -6,7 +6,7 @@ const TOP = H('#4c5236'), FLK = H('#8f7f55'), BEL = H('#d6cba8'), HEAD = H('#626
 /** plaque osseuse carénée posée sur la peau (pièce rigide) : p centre, r demi-axes, tilt = inclinaison vers l'extérieur, q = hauteur de la carène */
 export function plaque(c, p, r, o) { for (const s of o.m ? [1, -1] : [1]) { const g = new THREE.SphereGeometry(1, 10, 8), a = g.attributes.position; for (let i = 0; i < a.count; i++) { const x = a.getX(i), y = a.getY(i), z = a.getZ(i), k = Math.max(0, 1 - Math.abs(x) * 2.6) * Math.max(0, y) * (1 - .55 * z); a.setXYZ(i, x * (1 + .10 * Math.cos(z * 5)), Math.sign(y) * Math.pow(Math.abs(y), .7) + k * o.q, z - k * o.q * .45); } g.scale(...r); g.rotateX(o.pente || 0); g.rotateZ(-s * (o.tilt || 0)); g.translate(s * p[0], p[1], p[2]); g.computeVertexNormals(); c.part(g, { bone: s < 0 ? o.bone.replace(/L$/, 'R') : o.bone, col: o.col, rough: o.rough ?? .6 }); } }
 export default {
-  id: 'tiktaalik', skin: 'fish', scale: 60, scaleW: .15, axisY: .13, col: '#6f7345', rough: .52, res: 118, k: .05, bump: 1.25, rim: .45, detail: 1,
+  id: 'tiktaalik', skin: 'fish', photo: ['amphibien', 5.5, 1.6, .9], scale: 60, scaleW: .15, axisY: .13, col: '#6f7345', rough: .52, res: 118, k: .05, bump: 1.25, rim: .45, detail: 1,
   fine: { min: [-.26, .03, .50], max: [.26, .34, 1.12], k: 2.1 },
   anim: { wave: { amp: .24, freq: 1.7, lag: .72, headAmp: .16, ground: 0 }, jawOpen: .5, skullOpen: .34, jawIdle: 0, roarUp: .16, lunge: -.12, lungeZ: .05, eatDown: .12, tailSway: .05, legSway: 0, stride: 1.55, lift: .26, bob: .03, crouch: 0, roll: .06, hipYaw: 0, gallop: false, lookK: .75, breath: 2.1, dieRoll: 1.2 },
   preview: { mode: 'ground', face: [.55, .42, .72], faceD: .42, faceZ: .3 },

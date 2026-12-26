@@ -61,7 +61,7 @@ const stromaMat = () => shader({ vertexShader: `varying vec3 vP,vN,vL; void main
 export default {
   id: 'mer_microbes', aquatic: true, swimY: SWIM, band: 1.5, R: R0, shadow: 20, env: 1,
   atmos: { sunDir: [.34, .62, .72], sun: '#ffe9a8', sunI: 1.9, zenith: '#8fb0a0', horizon: '#c9cfa0', ground: '#1c3a26', sunGlow: '#ffe08a', fogD: .004, waterY: 27, waterCol: '#164a58', waterAbs: [.030, .0145, .0135], waterGlow: '#f3dd9a', caustics: [.8, .13, .6], wind: [.4, .2] },
-  look: { exposure: 1.05, bloom: .55, contrast: 1.24, sat: 1.0, vignette: .42, grain: .03, ca: .0022, rays: .25, dof: .34, focusRange: 11, wave: .35, lift: '#020a08' },
+  look: { exposure: 1.18, bloom: .55, contrast: 1.24, sat: 1.0, vignette: .42, grain: .03, ca: .0022, rays: .25, dof: .34, focusRange: 11, wave: .35, lift: '#020a08' },
   build(w) {
     const H = (x, z) => { const r = Math.hypot(x, z), p = noise2(x * .16 + 9, z * .16), q = noise2(x * .42, z * .42 + 4); return fbm2(x * .03, z * .03, 3) * 2.6 + Math.max(0, p) * 1.5 + Math.max(0, q) * .5 + 1.6 * smooth(50, 70, r) - 7 * smooth(72, 92, r) - .4; };
     const T = w.terrain = terrain({ R: 92, seg: 150, height: H, colA: '#12302f', colB: '#3a3a20', colC: '#4b2350', rock: '#4a3a3a', colM: '#0d2a2a', scale: 1.6, wet: 0, rough: .75, bump: 2.2, tex: { sol: { nom: 'mousse', force: .7, relief: 1.7 }, sol2: { nom: 'vase', teinte: '#4b2f50', force: .7, relief: 1.6 }, masque: { nom: 'mousse', force: .6, relief: 1.6 }, pente: { nom: 'recif', force: .6 }, tache: .56 }, glsl: 'if(uTk>.5) col*=vec3(.42,.50,.50);', mask: (x, z) => [foret(x, z), 0, 0, 0] }); w.add(T.mesh, fond(), duvet(T));

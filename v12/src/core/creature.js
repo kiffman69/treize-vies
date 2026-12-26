@@ -92,6 +92,13 @@ export class Builder {
 
 const SKINS = { smooth: 0, scales: 1, fish: 2, hide: 3, fur: 4, chitin: 5, gel: 6, human: 7, feather: 8 };
 const VP = /* glsl */`attribute vec4 aCol,aMat,aEx; varying vec4 vCol,vMat,vEx; varying vec3 vRest,vRestN; varying float vSc; uniform float uExt; uniform vec4 uFx;`;
+/** matières photographiques de peau (RVB = teinte autour de 1/2, A = hauteur), projetées sur les trois axes du corps au repos ; une image neutre sert tant que le fichier n'est pas là */
+const PEAUX = {}; export const peauTex = n => PEAUX[n] ??= (() => { const u = { value: new THREE.DataTexture(new Uint8Array([128, 128, 128, 128]), 1, 1) }; u.value.needsUpdate = true; if (globalThis.document) new THREE.TextureLoader().load(new URL('../tex/peau_' + n + '.webp', import.meta.url).href, t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.colorSpace = THREE.NoColorSpace; u.value = t; }, undefined, () => {}); return u; })();
+/** quelle matière pour quelle peau : [nom, répétitions sur la longueur du corps, relief, force de la teinte] */
+const PHOTO = spec => spec.photo === false ? null : spec.photo ?? (spec.skin === 'scales' ? ['reptile', (spec.scale ?? 12) * .30, 1.5, .85] : spec.skin === 'fur' ? ['pelage', 3.2, .8, .75] : null);
+/** les matières arrivent pendant qu'on joue les premières vies, pour être là quand il le faut */
+if (globalThis.document) addEventListener('load', () => setTimeout(() => ['amphibien', 'reptile', 'pelage'].forEach(n => peauTex(n)), 9000));
+const photoFn = ([, f, h, t]) => `uniform sampler2D tPeau; vec4 skinS(vec3 P, vec4 nA){ vec3 w=pow(abs(vRestN),vec3(5.)); w/=w.x+w.y+w.z+1e-4; vec3 q=P*${f.toFixed(3)}+(nA.rgb-.5)*.10; vec4 c=vec4(0.); float s=0.; if(w.x>.08){ c+=texture2D(tPeau,q.zy)*w.x; s+=w.x; } if(w.y>.08){ c+=texture2D(tPeau,q.xz+.37)*w.y; s+=w.y; } if(w.z>.08){ c+=texture2D(tPeau,q.xy+.71)*w.z; s+=w.z; } c/=s; gPeau=mix(vec3(1.),c.rgb*2.,${t.toFixed(2)}); return vec4(c.a*${h.toFixed(2)},1.,mix(.12,-.10,c.a),0.); }`;
 /** relief de peau : renvoie (hauteur, teinte, Δrugosité, libre) */
 const skinFn = (spec, sk, ext) => { const f = x => (+x).toFixed(3); return `vec4 skinS(vec3 P, vec4 nA){ ${[
   'float n=texture(uN3,P*9.).r; return vec4(n*.15,.92+.16*n,0.,0.);',
@@ -104,11 +111,11 @@ const skinFn = (spec, sk, ext) => { const f = x => (+x).toFixed(3); return `vec4
   'vec4 h=texture(uN3,P*22.); return vec4(h.a*.22,.93+.12*h.r,0.,0.);',
   'vec4 h=texture(uN3,P*vec3(20.,20.,7.)); float r=fract(P.z*30.+nA.r*3.); return vec4(h.a*.7+r*.6,.7+.45*h.a*(.6+.5*r),0.,0.);'][sk]} }`; };
 function matHooks(spec, ext, uniforms) {
-  const sk = SKINS[spec.skin ?? 'smooth'] ?? 0, d = spec.detail ?? 1;
+  const sk = SKINS[spec.skin ?? 'smooth'] ?? 0, d = spec.detail ?? 1, ph = PHOTO(spec); if (ph) uniforms.tPeau = peauTex(ph[0]);
   return { uniforms, key: 'cr' + spec.id, vPars: VP, vPos: /* glsl */`vCol=aCol; vMat=aMat; vEx=aEx; vRest=position/uExt; vRestN=normal; vSc=length(modelMatrix[0].xyz);
    if(abs(aMat.x*255./32.-2.)<.5){ float fl=max(aEx.w,0.)*(aEx.y*.5+.5); transformed+=normal*sin(uTime*7.+position.z/uExt*22.+position.x/uExt*9.)*fl*.035*uExt; }`,
-    fPars: /* glsl */`varying vec4 vCol,vMat,vEx; varying vec3 vRest,vRestN; varying float vSc; uniform float uExt; uniform vec4 uFx; uniform vec3 uTint; float gH; vec2 gHd; float gTr; vec3 gAlb;
-     ${skinFn(spec, sk, ext)}
+    fPars: /* glsl */`varying vec4 vCol,vMat,vEx; varying vec3 vRest,vRestN; varying float vSc; uniform float uExt; uniform vec4 uFx; uniform vec3 uTint; float gH; vec2 gHd; float gTr; vec3 gAlb,gPeau;
+     ${ph ? photoFn(ph) : skinFn(spec, sk, ext)}
      float mid_(){ return floor(vMat.x*255./32.+.5); }`,
     fColor: /* glsl */`
      float mid=mid_(); vec3 P=vRest; vec3 base=pow(clamp(vCol.rgb,0.,1.),vec3(2.2)); float ao=clamp(vCol.a,0.,1.); float rgh=vMat.y; float det=vMat.z; gH=0.; gHd=vec2(0.); gTr=0.;
@@ -116,7 +123,7 @@ function matHooks(spec, ext, uniforms) {
      if(mid==0.||mid==6.){
        float d=det*${d.toFixed(2)};
        base*=mix(1.,.62+.76*mott,min(1.,d));
-       vec4 sk0=skinS(P,nA); vec3 px_=dFdx(P), py_=dFdy(P); vec2 h1=vec2(skinS(P+px_,nA).x,skinS(P+py_,nA).x)-sk0.x; gHd=h1*d; base*=mix(1.,sk0.y,min(1.,d)); rgh=mix(rgh,clamp(rgh+sk0.z,.05,1.),min(1.,d));
+       gPeau=vec3(1.); vec4 sk0=skinS(P,nA); vec3 gP0=gPeau; ${ph ? `vec3 fw_=fwidth(P)*${(ph[1] * 1024).toFixed(1)}; float pas_=1.6/clamp(max(fw_.x,max(fw_.y,fw_.z)),.02,1.6);` : 'const float pas_=1.;'} /* jamais moins d'un point de la photo : sinon le relief monte en escalier */ vec3 px_=dFdx(P)*pas_, py_=dFdy(P)*pas_; vec2 h1=(vec2(skinS(P+px_,nA).x,skinS(P+py_,nA).x)-sk0.x)/pas_; gHd=h1*d; base*=mix(vec3(1.),sk0.y*gP0,min(1.,d)); rgh=mix(rgh,clamp(rgh+sk0.z,.05,1.),min(1.,d));
        ${sk === 6 ? `gTr=.75; rgh=.18;` : ''}
        ${sk === 7 ? `gTr=.12; base*=vec3(1.04,.98,.95);` : ''}
        if(mid==6.) { rgh=.22; gTr=.2; }
@@ -182,9 +189,9 @@ export class Creature {
   }
   _fur(n, un) { const f = this.spec.fur, P = this.P; if (!P.furGeo) { const g = new THREE.InstancedBufferGeometry(), s = P.geo; for (const k in s.attributes) g.setAttribute(k, s.attributes[k]); const ix = []; const a = s.index.array, m = s.attributes.aEx.array; for (let i = 0; i < a.length; i += 3) if (a[i] < P.nSkin && m[a[i] * 4 + 3] > 6) ix.push(a[i], a[i + 1], a[i + 2]); g.setIndex(ix); g.boundingSphere = s.boundingSphere; g.boundingBox = s.boundingBox; P.furGeo = g; }
     const g = P.furGeo.clone(); FOURRURES.push(g); this.furG = g; g.userData = { mort: false }; for (const k in P.geo.attributes) g.setAttribute(k, P.geo.attributes[k]); g.setIndex(P.furGeo.index); g.instanceCount = n; g.boundingSphere = P.geo.boundingSphere;
-    const uFur = { value: new THREE.Vector4(f.len ?? .03, f.density ?? 260, n, f.droop ?? .35) }, m = patch(new THREE.MeshStandardMaterial({ roughness: .8 }), { key: 'fur' + this.spec.id, uniforms: { ...un, uFur }, vPars: VP + 'uniform vec4 uFur; varying float vH;', vPos: /* glsl */`vCol=aCol; vMat=aMat; vEx=aEx; vRest=position/uExt; vRestN=normal; float sh=(float(gl_InstanceID)+1.)/uFur.z; vH=sh; { float L=uFur.x*max(aEx.w,0.); vec3 cb=normalize(aEx.xyz+1e-4); transformed+=normal*L*sh*(1.-uFur.w*sh*.5)+cb*L*uFur.w*sh*sh*1.6; transformed+=cb*sin(uTime*2.+position.x*7./uExt+position.y*5./uExt)*L*.10*sh*sh; }`,
-      fPars: /* glsl */`varying vec4 vCol,vMat,vEx; varying vec3 vRest,vRestN; varying float vH; uniform float uExt; uniform vec4 uFx,uFur; uniform vec3 uTint;`,
-      fColor: /* glsl */`{ vec3 P=vRest; float mid=floor(vMat.x*255./32.+.5); if(mid!=0.) discard; vec3 q=P-normalize(vEx.xyz+1e-4)*vH*uFur.x/uExt*.6; vec4 h=texture(uN3,q*uFur.y*.125); float clump=texture(uN3,P*uFur.y*.03).r; float thr=vH*(.62+.5*clump); if(1.-h.g*1.05<thr) discard; float dst=length(vViewPosition); vec3 base=pow(clamp(vCol.rgb,0.,1.),vec3(2.2)); vec4 nA=texture(uN3,P*2.3); base*=.7+.6*nA.r; vec3 gAlb=base; float ao=vCol.a, rgh=.8, det=vMat.z, gH=0., gTr=0.; vec2 gHd=vec2(0.); ${spec_glsl(this.spec)} base*=mix(.30,1.18,vH)*(.8+.4*h.a); base*=mix(.5,1.,ao); base=mix(base,uTint,uFx.w); diffuseColor.rgb=base; }`,
+    const uFur = { value: new THREE.Vector4(f.len ?? .03, f.density ?? 260, n, f.droop ?? .35) }, m = patch(new THREE.MeshStandardMaterial({ roughness: .8 }), { key: 'fur' + this.spec.id, uniforms: { ...un, uFur, tPeau: peauTex('pelage') }, vPars: VP + 'uniform vec4 uFur; varying float vH;', vPos: /* glsl */`vCol=aCol; vMat=aMat; vEx=aEx; vRest=position/uExt; vRestN=normal; float sh=(float(gl_InstanceID)+1.)/uFur.z; vH=sh; { float L=uFur.x*max(aEx.w,0.); vec3 cb=normalize(aEx.xyz+1e-4); transformed+=normal*L*sh*(1.-uFur.w*sh*.5)+cb*L*uFur.w*sh*sh*1.6; transformed+=cb*sin(uTime*2.+position.x*7./uExt+position.y*5./uExt)*L*.10*sh*sh; }`,
+      fPars: /* glsl */`varying vec4 vCol,vMat,vEx; varying vec3 vRest,vRestN; varying float vH; uniform float uExt; uniform vec4 uFx,uFur; uniform vec3 uTint; uniform sampler2D tPeau; vec3 meche(vec3 P){ vec3 w=pow(abs(vRestN),vec3(4.)); w/=w.x+w.y+w.z+1e-4; vec3 q=P*3.2; vec3 t=(texture2D(tPeau,q.zy).rgb*w.x+texture2D(tPeau,q.xz+.37).rgb*w.y+texture2D(tPeau,q.xy+.71).rgb*w.z)*2.5; return mix(vec3(dot(t,vec3(.33))),t,.45); }`,
+      fColor: /* glsl */`{ vec3 P=vRest; float mid=floor(vMat.x*255./32.+.5); if(mid!=0.) discard; vec3 q=P-normalize(vEx.xyz+1e-4)*vH*uFur.x/uExt*.6; vec4 h=texture(uN3,q*uFur.y*.125); float clump=texture(uN3,P*uFur.y*.03).r; float thr=vH*(.62+.5*clump); if(1.-h.g*1.05<thr) discard; float dst=length(vViewPosition); vec3 base=pow(clamp(vCol.rgb,0.,1.),vec3(2.2)); vec4 nA=texture(uN3,P*2.3); base*=(.7+.6*nA.r)*mix(vec3(1.),meche(q),.8); vec3 gAlb=base; float ao=vCol.a, rgh=.8, det=vMat.z, gH=0., gTr=0.; vec2 gHd=vec2(0.); ${spec_glsl(this.spec)} base*=mix(.30,1.18,vH)*(.8+.4*h.a); base*=mix(.5,1.,ao); base=mix(base,uTint,uFx.w); diffuseColor.rgb=base; }`,
       fEmis: `{ float fr=pow(1.-saturate(dot(normalize(vViewPosition),normal)),2.); vec3 Ld=normalize((viewMatrix*vec4(uSunDir,0.)).xyz); totalEmissiveRadiance+=diffuseColor.rgb*uSunCol*sunMod(vWPos)*vH*fr*(.25+pow(saturate(dot(normalize(vViewPosition),-Ld)),3.)*1.2)*.35; { float r0=clamp(uFx.x,0.,1.), bout=smoothstep(.35,1.,vH); totalEmissiveRadiance+=(vec3(1.,.25,.12)*uFx.x*(.06+.5*fr)+uTint*uFx.y*(1.-r0)*(fr*1.5+.05))*bout; } }`,
       fLight: `reflectedLight.indirectDiffuse*=mix(.45,1.,vH)*vCol.a; reflectedLight.directDiffuse*=mix(.55,1.,vH); reflectedLight.directSpecular*=vH*.6; reflectedLight.indirectSpecular*=vH*.4;` });
     m.furU = uFur; this.furMat = m; const s = this.fur = new THREE.SkinnedMesh(g, m); s.receiveShadow = true; s.castShadow = false; s.frustumCulled = false; s.layers.set(1); /* pas de poils dans les reflets */ s.bind(this.skel, new THREE.Matrix4()); this.obj.add(s); }

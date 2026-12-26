@@ -27,3 +27,5 @@ paves            Cobblestone Floor 04 — Rob Tuytel — https://polyhaven.com/a
 asphalte         Asphalt 02 — Rob Tuytel — https://polyhaven.com/a/asphalt_02
 enduit           Yellow Plaster — Rob Tuytel — https://polyhaven.com/a/yellow_plaster
 tuiles           Clay Roof Tiles 02 — Amal Kumar — https://polyhaven.com/a/clay_roof_tiles_02
+
+peau_reptile, peau_pelage, peau_amphibien : matières générées par IA (ChatGPT) pour ce jeu, puis raccordées et converties (dev/matiere_peau.py).

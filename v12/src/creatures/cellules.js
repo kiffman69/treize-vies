@@ -11,7 +11,7 @@ const geo = (k, f) => { if (!geos.has(k)) { const g = f(); g.userData.keep = tru
 
 /** Corps de la métamorphose (vrai SDF) : même silhouette que l'amibe du jeu. */
 export const eucaryote = {
-  id: 'eucaryote', file: 'cellules', skin: 'gel', col: '#c3b795', rough: .3, res: 84, k: .34, bump: .5, detail: .5, rim: 1, aquatic: true, preview: { mode: 'swim' },
+  id: 'eucaryote', file: 'cellules', skin: 'gel', col: '#d3c49c', rough: .3, res: 84, k: .34, bump: .5, detail: .5, rim: 1.3, aquatic: true, preview: { mode: 'swim' },
   anim: { wave: { amp: .10, freq: .5, lag: .9, headAmp: .5, axis: 'y' } },
   traits: { muscles: { nom: 'Flagelle et cils', effet: 'Tu nages plus vite' }, machoire: { nom: 'Filopodes', effet: 'De longs doigts : tu attrapes de plus loin' }, peau: { nom: 'Écailles de silice', effet: 'Une blessure de plus avant de mourir' }, sens: { nom: 'Tache oculaire', effet: 'Tu distingues la lumière, et tes proies' }, camouflage: { nom: 'Pigments verts', effet: 'Les chasseurs te voient de moins loin' }, metabo: { nom: 'Gouttes de graisse', effet: 'Chaque repas te fait grossir davantage' } },
   variante(m) { return m.camouflage ? { col: ['#a9b27c', '#8fa65c', '#74973f'][m.camouflage - 1] } : {}; },

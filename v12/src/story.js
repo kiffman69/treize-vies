@@ -69,7 +69,7 @@ export const STORY = [
     but: 'Grandis. Un vieux mâle tient ce territoire.', pouvoir: ['Gronder', 'Tout ce qui t’entend se fige.'],
     beats: { .3: 'Ta mâchoire broie les os.', .6: 'Une nouvelle étoile. Plus forte chaque soir.', .85: 'Tu n’as peur de rien. Tu as tort.' },
     danger: 'Prends le Tricératops par derrière.', herite: ['Une grand-mère en commun', 'Vous tenez vos os du bras du même animal, il y a 320 millions d’années.'], traits: { vitesse: 3, force: 5, sens: 4, ruse: 1 } },
-  { id: 'moustique', titre: 'Moustique', latin: 'Culicidae', ans: 66.02e6, date: '− 66 millions d’années', lieu: 'Hell Creek, le dernier soir', lien: 'detour', taille: '6 mm',
+  { id: 'moustique', titre: 'Moustique', aide: ['Vise à la souris. Z avance, E monte, A descend.', 'Glisse le pouce pour voler. Les flèches : monter, descendre.'], latin: 'Culicidae', ans: 66.02e6, date: '− 66 millions d’années', lieu: 'Hell Creek, le dernier soir', lien: 'detour', taille: '6 mm',
     periode: 'Le dernier soir', monde: 'Le dernier soir', parente: 'Une branche très lointaine', regard: 'Des centaines de petites lentilles. Flou, mais presque tout autour de toi.', vision: 'facettes',
     intro: ['Douze mètres de muscles. Et toi, tu cherches juste un endroit où piquer.'],
     but: 'Suis son souffle.', pouvoir: ['Piquer', 'Pose-toi là où le sang est chaud.'],

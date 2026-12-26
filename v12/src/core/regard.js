@@ -15,7 +15,7 @@ const VISIONS = {
   humain: () => ({ fov: 58 })
 };
 export const aDesYeux = s => !!VISIONS[s?.vision];
-const CLES = ['paup', 'facette', 'bichro', 'nuit'];
+const CLES = ['paup', 'facette', 'bichro', 'nuit', 'insecte', 'eveil', 'pano'];
 export const net = g => { for (const k of CLES) g.R.look[k] = 0; };
 /** un battement de paupières : f(t) de 0 à 1 et retour, en d secondes */
 const bat = (t, t0, d) => smooth(t0, t0 + d * .38, t) * (1 - smooth(t0 + d * .46, t0 + d, t));

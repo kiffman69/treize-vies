@@ -66,7 +66,7 @@ const amis = { id: 'compagnon', spec: compagnon, res: 60, shells: 3, role: 'ally
 
 const petitsT = [aTerre, essaimage, oeufs], grosT = [lievres, jeunes, troupeau];
 const cam = { dist: 2.5, h: .5, pitch: .17, fov: 54, follow: .95, clear: .4, introK: 1.4 };
-const joueur = { spec: toumai, res: 76, shells: 8, mode: 'ground', len: [1.55, 1.95], speed: 5.4, turn: 6, acc: 6, hp: 3, reach: .46, mouthZ: .34, mouthY: .16, cam, ability: { type: 'throw', range: 23, cone: .95, cd: .95, speed: 21, grav: 12, fromY: .8, mesh: () => { const m = new THREE.Mesh(gLow(), mPierre()); m.scale.set(.075, .06, .085); return m; } } };
+const joueur = { spec: toumai, res: 88, shells: 16, mode: 'ground', len: [1.55, 1.95], speed: 5.4, turn: 6, acc: 6, hp: 3, reach: .46, mouthZ: .34, mouthY: .16, cam, ability: { type: 'throw', range: 23, cone: .95, cd: .95, speed: 21, grav: 12, fromY: .8, mesh: () => { const m = new THREE.Mesh(gLow(), mPierre()); m.scale.set(.075, .06, .085); return m; } } };
 
 /** moment signature : le redressement */
 function debout(g) { const p = g.player; g.leve = 0; g.levee = true; g.slowmo(.34, 2.3); g.sfx('choir'); g.sfx('wind'); p.c.upK = 7; p.c.wob = 1; g.god = true; g.after(3, () => { g.god = false; }); { const y = g.cam.yaw, x = p.pos.x + Math.sin(y) * 17, z = p.pos.z + Math.cos(y) * 17; g.world.envol?.fly(g.t + .1, x, g.world.hAt(x, z) + .4, z, y + .75); } g.sfx('wing'); g.fx.burst(p.pos, { n: 34, color: '#ffdf9a', speed: 1.5, up: 1.3, size: .10, life: 1.9, spread: 1.6 }); }
