@@ -1,6 +1,6 @@
 # Treize vies
 
-Jeu d'évolution en 3D dans le navigateur : onze vies à la suite, d'un brin d'ARN à un humain d'aujourd'hui, plus deux hors parcours.
+Jeu d'évolution en 3D dans le navigateur : huit vies à la suite, d'un brin d'ARN à un humain d'aujourd'hui, plus cinq hors parcours.
 
 **Jouer : https://kiffman69.github.io/treize-vies/**
 
