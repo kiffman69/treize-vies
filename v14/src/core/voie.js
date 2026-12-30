@@ -54,7 +54,7 @@ export const Voie = {
   _traque(dt) {
     const C = this.gab?.traque, p = this.player; for (const b of this.beasts) if (b.trq?.ph === 'part' && (b.trq.t -= dt) <= 0) b.trq = null; if (!C) return; const T = this._trq(), tv = this.tv || 0, eau = p.mode === 'swim';
     if (this.rv || this.scn || p.scene) { if (T.ph !== 'attend') this._finTraque('coupee'); return; }
-    if (T.ph === 'attend') {
+    if (T.ph === 'attend') { if (this.puissant) return;
       if (T.n >= (C.max ?? 1) || this.voie) return; T.st = T.mil === eau ? T.st + dt : 0; T.mil = eau; const plein = this.growth >= this.plafond() - .002, go = T.go || (plein ? 11 : C.de); if (tv < go || T.st < .8 || p.inv > 0 || C.pret && !C.pret(this)) return;
       const B = this.world.bosquet, dehors = (x, z) => B ? !B(x, z, .5) : (this.zone(x, z) === 'water') === eau; if (!dehors(p.pos.x, p.pos.z)) return; const tard = tv > C.a || plein, D = tard ? 4.5 : 7; let o = 0; for (let i = 0; i < 8; i++) if (dehors(p.pos.x + Math.sin(i * .785) * D, p.pos.z + Math.cos(i * .785) * D)) o++; if (o < (tard ? 4 : 6)) return; const id = eau ? C.eau : C.terre; if (!id) return;
       let b = null, bd = C.loin[1] + 6; for (const q of this.beasts) if (q.d.id === id && !q.eaten && !q.dead && !q.scene && q.state !== 'corpse' && q.dist > C.loin[0] - 3 && q.dist < bd && this.zoneOK(q, p.pos)) { bd = q.dist; b = q; }
