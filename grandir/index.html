@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Treize vies : grandir</title>
+<meta name="description" content="Tu commences cellule. Mange plus petit que toi, grossis, choisis le corps suivant.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08161a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2308161a'/%3E%3Ccircle cx='15' cy='17' r='10' fill='%2359c3a6'/%3E%3Ccircle cx='18' cy='13' r='4' fill='%23ff9a2e'/%3E%3Ccircle cx='18.6' cy='12.4' r='1.9' fill='%23140c08'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap">
+<link rel="stylesheet" href="src/grandir.css">
+</head>
+<body>
+<canvas id="c" aria-label="Le monde du jeu"></canvas>
+<div id="hud" class="cache">
+  <div id="vies" role="img"></div>
+  <div class="bas"><div class="lg"><span id="lieu"></span><span id="taille"></span></div><div id="jauge" aria-hidden="true"><i></i><b></b></div></div>
+  <div class="coin"><button id="son" aria-label="Couper ou remettre le son"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 19V5L7.500 9.500z"/><path class="o" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/></svg></button><button id="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M7 5h3.500v14H7zM13.500 5H17v14h-3.500z"/></svg></button></div>
+</div>
+<div id="fleche" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M8 6l24 14L8 34l6-14z"/></svg></div>
+<p id="mot" role="status"></p>
+<section id="titre"><h1>Grandir</h1><p>Mange plus petit que toi.<br>Deviens plus gros que tout le monde.</p><div class="actions"><button id="jouer" class="plein" disabled>Chargement</button><button id="neuf" hidden>Repartir de zéro</button></div></section>
+<section id="choix"><h2></h2><p></p><div id="cartes"></div></section>
+<div id="legende"><span></span><strong></strong><p></p></div>
+<section id="menu" class="feuille"><h2>Pause</h2><div class="actions"><button id="reprendre" class="plein">Reprendre</button><button id="recommencer">Repartir de zéro</button></div></section>
+<section id="fin" class="feuille"><h2>Plus rien n’est plus gros que toi</h2><p id="bilan"></p><p>Il reste un endroit où personne ne t’attend : la terre ferme.</p><div class="actions"><button id="encore" class="plein">Rejouer autrement</button></div></section>
+<p id="panne" hidden>Le jeu n’a pas pu démarrer. Recharge la page.</p>
+<script type="module" src="src/grandir.js"></script>
+</body>
+</html>
