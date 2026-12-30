@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Treize vies, la refonte</title>
+<meta name="claude:search" content="Jeu d’évolution en 3D dans le navigateur, façon documentaire animalier. On incarne huit formes de vie à la suite, d’un brin d’ARN à un humain d’aujourd’hui, plus cinq hors parcours : on mange, on fuit, on grandit, puis le corps se transforme en l’espèce suivante. Commandes à la souris, au clavier ou au doigt, partie d’environ dix minutes. Dans l’esprit de Spore et de flOw, avec une horloge qui ramène l’histoire de la Terre à 24 heures.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0c0b0a">
+<script>try{if(JSON.parse(localStorage.getItem('treizevies2.reglages')||'{}').calme){const m=window.matchMedia.bind(window);window.matchMedia=q=>/reduced-motion/.test(q)?{matches:true,media:q,addEventListener(){},removeEventListener(){},addListener(){},removeListener(){}}:m(q)}}catch{}</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230c0b0a'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%23f5eddd' stroke-width='2.6'/%3E%3Cpath d='M16 16V8.5' stroke='%23ff8a3c' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&display=swap">
+<link rel="stylesheet" href="src/ui/ui.css">
+</head>
+<body>
+<canvas id="c" aria-label="Le monde du jeu"></canvas>
+<div id="ui">
+  <section class="titre charge" id="titre">
+    <div class="titre-bas">
+      <h1>Treize <span>vies</span></h1>
+      <p class="titre-t">Quatre milliards d’années. Huit vies à la suite. La huitième, c’est la tienne.</p>
+      <div class="chargement" role="progressbar" aria-label="Chargement"><i></i></div>
+      <div class="titre-actions" id="titre-actions"></div>
+      <p class="titre-cmd" id="titre-cmd"></p>
+    </div>
+  </section>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
