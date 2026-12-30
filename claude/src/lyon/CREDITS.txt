@@ -1,0 +1,12 @@
+Lyon : données ouvertes de l'IGN, Licence Ouverte / Open Licence 2.0 (Etalab)
+https://www.etalab.gouv.fr/licence-ouverte-open-licence
+Source : IGN, service géoplateforme data.geopf.fr, téléchargé le 24/12/2026.
+
+BD TOPO    bâtiments (emprises et hauteurs), Saône et Rhône   -> bati.bin, loin.bin, plan.json
+RGE ALTI   relief du quartier, de la ville et crêtes des Alpes -> sol.bin, solfin.bin, solloin.bin, horizon.bin
+MNS - MNT  hauteur des arbres (surface moins sol)              -> arbres.bin
+BD ORTHO   photographies aériennes                             -> ortho.webp, orthofin.webp, ortholoin.webp
+
+Données simplifiées et compressées par dev/lyon_data.mjs. Le jeu n'appelle aucun service extérieur.
+Ne vient pas de l'IGN : couleurs et percements des façades, monuments modélisés à la main sur leurs emprises,
+mobilier urbain, terrasses. Hauteur apparente des Alpes multipliée par 2.
